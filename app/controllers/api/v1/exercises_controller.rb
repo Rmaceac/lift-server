@@ -1,6 +1,8 @@
 module Api
   module V1
     class ExercisesController < ApplicationController
+      before_action :set_exercise, only: [ :show, :update, :destroy ]
+
       def index
         if params[:equipment]
           exercises = Exercise.where(equipment: params[:equipment])
@@ -11,13 +13,49 @@ module Api
       end
 
       def show
-        exercise = Exercise.find_by(id: params[:id])
-        if exercise.nil?
-          render json: { error: { code: "not_found", message: "Exercise #{params[:id]} not found" } },
-          status: :not_found
+        render json: { data: @exercise }
+      end
+
+      def create
+        exercise = Exercise.new(exercise_params)
+
+        if exercise.save
+          render json: { data: exercise }, status: :created
         else
-          render json: { data: exercise }
+          render_invalid(@exercise)
         end
+      end
+
+      def update
+        if @exercise.update(exercise_params)
+          render json: { data: @exercise }, status: :ok
+        else
+          render_invalid(@exercise)
+        end
+      end
+
+      private
+
+      def set_exercise
+        @exercise = Exercise.find_by(id: params[:id])
+        render_not_found if @exercise.nil?
+      end
+
+      def render_not_found
+        render json: { error: { code: "not_found", message: "Exercise #{params[:id]} not found" } },
+        status: :not_found
+      end
+
+      def render_invalid(record)
+        details = record.errors.map do |error|
+          { field: error.attribute, message: error.full_message }
+        end
+        render json: { error: { code: "invalid_input", message: "Exercise is invalid", details: details } },
+          status: :bad_request
+      end
+
+      def exercise_params
+        params.expect(exercise: [ :name, :equipment, :notes ])
       end
     end
   end
