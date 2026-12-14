@@ -53,7 +53,7 @@ RSpec.describe "Exercises API", type: :request do
       expect(response.parsed_body["data"]["equipment"]).to eq("dumbbell")
     end
 
-    it "returns not_found for an id tht doesn't exist" do
+    it "returns not_found for an id that doesn't exist" do
       patch "/api/v1/exercises/999", params: { equipment: "dumbbell" }, as: :json
 
       expect(response).to have_http_status(:not_found)
@@ -68,6 +68,21 @@ RSpec.describe "Exercises API", type: :request do
       expect(response).to have_http_status(:bad_request)
       expect(response.parsed_body["error"]["code"]).to eq("invalid_input")
       expect(exercise2.reload.name).to eq("Pull-Up")
+    end
+  end
+
+  describe "DELETE /api/v1/exercises/:id" do
+    it "deletes an exercise once then returns not_found" do
+      exercise = Exercise.create!(name: "Squat", equipment: "barbell")
+      delete "/api/v1/exercises/#{exercise.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["data"]["deleted"]).to eq(true)
+
+      delete "/api/v1/exercises/#{exercise.id}"
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body["error"]["code"]).to eq("not_found")
     end
   end
 end
