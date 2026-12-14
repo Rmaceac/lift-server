@@ -1,6 +1,7 @@
 module Api
   module V1
     class ExercisesController < ApplicationController
+      rescue_from ActionController::ParameterMissing, with: :params_missing
       before_action :set_exercise, only: [ :show, :update, :destroy ]
 
       def index
@@ -34,6 +35,11 @@ module Api
         end
       end
 
+      def destroy
+        @exercise.destroy
+        render json: { data: { deleted: true } }
+      end
+
       private
 
       def set_exercise
@@ -52,6 +58,10 @@ module Api
         end
         render json: { error: { code: "invalid_input", message: "Exercise is invalid", details: details } },
           status: :bad_request
+      end
+
+      def params_missing
+        render json: { error: { code: "invalid_input", message: "param is missing or the value is empty or invalid: exercise" } }
       end
 
       def exercise_params
