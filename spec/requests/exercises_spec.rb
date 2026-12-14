@@ -2,20 +2,20 @@ require "rails_helper"
 
 RSpec.describe "Exercises API", type: :request do
   describe "GET /api/v1/exercises/:id" do
-    it "return the exercise" do
+    it "returns the exercise" do
       exercise = Exercise.create!(name: "Squat", equipment: "barbell")
 
       get "/api/v1/exercises/#{exercise.id}"
 
       expect(response).to have_http_status(:ok)
-      expect(repsonse.parsed_body["data"]["name"]).to eq.("Squat")
+      expect(response.parsed_body["data"]["name"]).to eq("Squat")
     end
 
     it "returns a not_found error for a missing id" do
       get "/api/v1/exercises/999"
 
       expect(response).to have_http_status(:not_found)
-      expect(response.parsed_body)["error"]["code"].to eq.("not_found")
+      expect(response.parsed_body["error"]["code"]).to eq("not_found")
     end
   end
 
@@ -23,9 +23,9 @@ RSpec.describe "Exercises API", type: :request do
     it "creates an exercise" do
       expect {
         post "/api/v1/exercises", params: { name: "Deadlift", equipment: "barbell" }, as: :json
-    }.to change(Exercise, :count).by(1)
+      }.to change(Exercise, :count).by(1)
 
-    expect(response).to have_http_status(:created)
+      expect(response).to have_http_status(:created)
     end
 
     it "rejects invalid input with details" do
@@ -36,11 +36,11 @@ RSpec.describe "Exercises API", type: :request do
       expect(fields).to include("name")
     end
 
-    it "rejects an empty body with an invald_input error" do
+    it "rejects an empty body with an invalid_input error" do
       post "/api/v1/exercises", params: {}, as: :json
 
       expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body["error"]["code"]).to eq.("invalid_input")
+      expect(response.parsed_body["error"]["code"]).to eq("invalid_input")
     end
   end
 end

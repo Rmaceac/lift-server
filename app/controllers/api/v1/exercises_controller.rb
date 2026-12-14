@@ -23,7 +23,7 @@ module Api
         if exercise.save
           render json: { data: exercise }, status: :created
         else
-          render_invalid(@exercise)
+          render_invalid(exercise)
         end
       end
 
@@ -61,7 +61,8 @@ module Api
       end
 
       def params_missing
-        render json: { error: { code: "invalid_input", message: "param is missing or the value is empty or invalid: exercise" } }
+        render json: { error: { code: "invalid_input", message: "param is missing or the value is empty or invalid: exercise" } },
+        status: :bad_request
       end
 
       def exercise_params
