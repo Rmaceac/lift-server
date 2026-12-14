@@ -52,5 +52,22 @@ RSpec.describe "Exercises API", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["data"]["equipment"]).to eq("dumbbell")
     end
+
+    it "returns not_found for an id tht doesn't exist" do
+      patch "/api/v1/exercises/999", params: { equipment: "dumbbell" }, as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body["error"]["code"]).to eq("not_found")
+    end
+
+    it "rejects an update request with duplicate name with a 400" do
+      exercise1 = Exercise.create!(name: "Squat", equipment: "barbell")
+      exercise2 = Exercise.create!(name: "Pull-Up", equipment: "bodyweight")
+      patch "/api/v1/exercises/#{exercise2.id}", params: { name: "Squat" }, as: :json
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["error"]["code"]).to eq("invalid_input")
+      expect(exercise2.reload.name).to eq("Pull-Up")
+    end
   end
 end
