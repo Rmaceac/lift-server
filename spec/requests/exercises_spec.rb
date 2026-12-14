@@ -43,4 +43,14 @@ RSpec.describe "Exercises API", type: :request do
       expect(response.parsed_body["error"]["code"]).to eq("invalid_input")
     end
   end
+
+  describe "PATCH /api/v1/exercises/:id" do
+    it "updates the exercise" do
+      exercise = Exercise.create!(name: "Squat", equipment: "barbell")
+      patch "/api/v1/exercises/#{exercise.id}", params: { equipment: "dumbbell" }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["data"]["equipment"]).to eq("dumbbell")
+    end
+  end
 end
