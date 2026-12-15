@@ -81,11 +81,6 @@ module Api
         status: :bad_request
       end
 
-      # def params_missing
-      #   render json: { error: { code: "invalid_input", message: "param is missing or the value is empty or invalid: exercise" } },
-      #     status: :bad_request
-      # end
-
       def exercise_params
         params.expect(exercise: [ :name, :equipment, :notes ])
       end
