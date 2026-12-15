@@ -1,6 +1,7 @@
 class ApplicationController < ActionController::API
   rescue_from StandardError, with: :internal_error
   rescue_from ActionController::ParameterMissing, with: :params_missing
+  rescue_from ActiveRecord::RecordNotFound, with: :not_found
 
   private
 
@@ -13,5 +14,11 @@ class ApplicationController < ActionController::API
   def params_missing(exception)
     render json: { error: { code: "invalid_input", message: exception.message } },
         status: :bad_request
+  end
+
+  def not_found(exception)
+    pp exception.message, exception.model, exception.id
+    render json: { error: { code: "not_found", message: "#{exception.model} #{exception.id} not found" } },
+    status: :not_found
   end
 end

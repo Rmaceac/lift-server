@@ -54,13 +54,7 @@ module Api
       private
 
       def set_exercise
-        @exercise = Exercise.find_by(id: params[:id])
-        render_not_found if @exercise.nil?
-      end
-
-      def render_not_found
-        render json: { error: { code: "not_found", message: "Exercise #{params[:id]} not found" } },
-        status: :not_found
+        @exercise = Exercise.find(params[:id])
       end
 
       def render_invalid(record)
