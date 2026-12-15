@@ -11,7 +11,6 @@ class ApplicationController < ActionController::API
   end
 
   def params_missing(exception)
-    # logger.error(exception.full_message(highlight: false))
     render json: { error: { code: "invalid_input", message: exception.message } },
         status: :bad_request
   end
