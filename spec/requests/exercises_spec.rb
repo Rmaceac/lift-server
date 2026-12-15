@@ -44,6 +44,51 @@ RSpec.describe "Exercises API", type: :request do
     end
   end
 
+  describe "POST /api/v1/exercises/batch" do
+    it "creates every exercise" do
+      list = [ { name: "Squat", equipment: "barbell" }, { name: "Pull-Up", equipment: "bodyweight" } ]
+
+      expect {
+        post "/api/v1/exercises/batch", params: { exercises: list }, as: :json
+      }.to change(Exercise, :count).by(2)
+
+      expect(response).to have_http_status(:created)
+      names = response.parsed_body["data"]["exercises"].map { |e| e["name"] }
+      expect(names).to eq([ "Squat", "Pull-Up" ])
+    end
+
+    it "saves nothing if one exercise is invalid" do
+      list = [ { name: "Squat" }, { name: "" } ]
+
+      expect {
+        post "/api/v1/exercises/batch", params: { exercises: list }, as: :json
+      }.not_to change(Exercise, :count)
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body["error"]["code"]).to eq("invalid_input")
+    end
+
+    it "reports every invalid exercise with its index" do
+      list = [ { name: "" }, { name: "Row", equipment: "rope" }, { name: "" } ]
+      post "/api/v1/exercises/batch", params: { exercises: list }, as: :json
+
+      indexes = response.parsed_body["error"]["details"].map { |d| d["index"] }
+      expect(indexes).to eq([ 0, 1, 2 ])
+    end
+
+    it "rejects batches that contain identical exercises" do
+      list = [ { name: "Squat" }, { name: "Squat" } ]
+
+      expect {
+        post "/api/v1/exercises/batch", params: { exercises: list }, as: :json
+      }.not_to change(Exercise, :count)
+      expect(response).to have_http_status(:bad_request)
+
+      indexes = response.parsed_body["error"]["details"].map { |d| d["index"] }
+      expect(indexes).to eq([ 1 ])
+    end
+  end
+
   describe "PATCH /api/v1/exercises/:id" do
     it "updates the exercise" do
       exercise = Exercise.create!(name: "Squat", equipment: "barbell")

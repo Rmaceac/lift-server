@@ -27,6 +27,18 @@ module Api
         end
       end
 
+      def batch
+        exercises = batch_params.map { |attrs| Exercise.new(attrs) }
+        invalid = exercises.reject { |exercise| exercise.valid? }
+        return render_batch_invalid(exercises) if invalid.any?
+        Exercise.transaction do
+          exercises.each { |exercise| exercise.save! }
+        end
+        render json: { data: { exercises: exercises } }, status: :created
+      rescue ActiveRecord::RecordInvalid
+        render_batch_invalid(exercises)
+      end
+
       def update
         if @exercise.update(exercise_params)
           render json: { data: @exercise }, status: :ok
@@ -60,6 +72,16 @@ module Api
           status: :bad_request
       end
 
+      def render_batch_invalid(exercises)
+        details = exercises.each_with_index.flat_map do |exercise, index|
+          exercise.errors.map do |error|
+            { index: index, field: error.attribute, message: error.full_message }
+          end
+        end
+        render json: { error: { code: "invalid_input", message: "Some exercises are invalid", details: details } },
+        status: :bad_request
+      end
+
       def params_missing
         render json: { error: { code: "invalid_input", message: "param is missing or the value is empty or invalid: exercise" } },
         status: :bad_request
@@ -67,6 +89,10 @@ module Api
 
       def exercise_params
         params.expect(exercise: [ :name, :equipment, :notes ])
+      end
+
+      def batch_params
+        params.expect(exercises: [ [ :name, :equipment, :notes ] ])
       end
     end
   end
