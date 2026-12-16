@@ -129,5 +129,17 @@ RSpec.describe "Exercises API", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(response.parsed_body["error"]["code"]).to eq("not_found")
     end
+
+    it "does not delete an exercise included in an existing program" do
+      squat = Exercise.create!(name: "Squat")
+      program = User.create!(email: "lifter@example.com").programs.create!(name: "Strength 101")
+      day = program.blocks.create!(name: "Accumulation", position: 0).days.create!(name: "Day A", position: 0)
+      entry = day.entries.create!(exercise: squat, position: 0)
+      delete "/api/v1/exercises/#{squat.id}"
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body["error"]["code"]).to eq("conflict")
+      expect(Exercise.exists?(squat.id)).to be(true)
+    end
   end
 end
