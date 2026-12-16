@@ -17,7 +17,6 @@ class ApplicationController < ActionController::API
   end
 
   def not_found(exception)
-    pp exception.message, exception.model, exception.id
     render json: { error: { code: "not_found", message: "#{exception.model} #{exception.id} not found" } },
     status: :not_found
   end
