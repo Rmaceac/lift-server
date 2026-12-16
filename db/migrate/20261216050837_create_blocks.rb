@@ -4,7 +4,7 @@ class CreateBlocks < ActiveRecord::Migration[8.1]
       t.references :program, null: false, foreign_key: true
       t.string :name
       t.integer :position
-      t.integer :weeks_count
+      t.integer :weeks_count, null: false, default: 1
 
       t.timestamps
     end
