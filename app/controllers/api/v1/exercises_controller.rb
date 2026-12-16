@@ -47,8 +47,11 @@ module Api
       end
 
       def destroy
-        @exercise.destroy
-        render json: { data: { deleted: true } }
+        if @exercise.destroy
+          render json: { data: { deleted: true } }
+        else
+          render_conflict(@exercise)
+        end
       end
 
       private
@@ -73,6 +76,11 @@ module Api
         end
         render json: { error: { code: "invalid_input", message: "Some exercises are invalid", details: details } },
         status: :bad_request
+      end
+
+      def render_conflict(exercise)
+        render json: { error: { code: "conflict", message: exercise.errors.full_messages.to_sentence } },
+        status: :conflict
       end
 
       def exercise_params
