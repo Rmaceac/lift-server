@@ -20,4 +20,9 @@ class ApplicationController < ActionController::API
     render json: { error: { code: "not_found", message: "#{exception.model} #{exception.id} not found" } },
     status: :not_found
   end
+
+  # Placeholder until the auth lesson: the one user in the database
+  def current_user
+    @current_user ||= User.first!
+  end
 end
